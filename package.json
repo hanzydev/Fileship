@@ -14,7 +14,7 @@
         "lint:i18n": "node scripts/check-i18n.mjs"
     },
     "devDependencies": {
-        "@intlify/message-compiler": "^11.4.14",
+        "@intlify/message-compiler": "^11.4.22",
         "prettier": "^3.9.10",
         "turbo": "^2.11.7"
     },
