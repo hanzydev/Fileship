@@ -51,7 +51,7 @@
         "openid-client": "^6.8.8",
         "otplib": "^13.5.0",
         "pathe": "^2.0.3",
-        "semver": "^7.8.5",
+        "semver": "^7.8.6",
         "sharp": "^0.35.5",
         "socket.io": "^4.8.4",
         "ssh2-sftp-client": "^12.1.1",
