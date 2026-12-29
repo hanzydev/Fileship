@@ -1,6 +1,8 @@
 import asyncio
+import ctypes
 import logging
 import os
+import sys
 import threading
 from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
@@ -17,6 +19,7 @@ log = logging.getLogger('uvicorn.error')
 
 MODELS_DIR = Path(os.environ.get('FILESHIP_ML_MODELS_DIR', '../../data/models'))
 SUFFIXES: dict[Dtype, str] = {'fp32': '', 'q8': '_quantized', 'q4': '_q4'}
+TRIM_DELAY = 5
 
 
 @dataclass(slots=True, eq=False)
@@ -33,8 +36,14 @@ class _Config:
     threads: int = 1
 
 
+@dataclass(slots=True)
+class _Trimming:
+    pending: bool = False
+
+
 _entries: dict[str, _Entry] = {}
 _config = _Config()
+_trimming = _Trimming()
 _download = threading.Lock()
 
 
@@ -53,6 +62,7 @@ def unload() -> None:
         if entry.timer:
             entry.timer.cancel()
     _entries.clear()
+    _trim_later()
 
 
 def models_bytes() -> int:
@@ -104,9 +114,26 @@ def hf_session(repo: str, name: str, dtype: Dtype, external: bool = False) -> or
     return session(hf_file(repo, file))
 
 
+def _trim() -> None:
+    ctypes.CDLL(None).malloc_trim(0)
+
+
+def _start_trim() -> None:
+    _trimming.pending = False
+    asyncio.get_running_loop().run_in_executor(None, _trim)
+
+
+def _trim_later() -> None:
+    if sys.platform == 'linux' and not _trimming.pending:
+        _trimming.pending = True
+        asyncio.get_running_loop().call_later(TRIM_DELAY, _start_trim)
+
+
 def _forget(key: str, entry: _Entry) -> None:
+    entry.timer = None
     if _entries.get(key) is entry:
         del _entries[key]
+        _trim_later()
 
 
 @asynccontextmanager
@@ -136,3 +163,4 @@ async def use[T](
             entry.timer = asyncio.get_running_loop().call_later(
                 entry.keep_alive or preset().keep_alive, _forget, key, entry
             )
+        _trim_later()
