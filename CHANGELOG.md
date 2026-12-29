@@ -1,5 +1,24 @@
 # Changelog
 
+## v6.8.2
+
+[compare changes](https://github.com/hanzydev/Fileship/compare/v6.8.1...v6.8.2)
+
+Fileship 6.8.2 updates Nuxt and the other dependencies, including every one with a known security advisory that has a compatible fix, and lets you choose the port Fileship is published on.
+
+### 🚀 Enhancements
+
+- **docker:** Set the published port with `FILESHIP_PORT` in `.env`; run `git pull` for the new `docker-compose.yml` first ([7c65db34](https://github.com/hanzydev/Fileship/commit/7c65db34), [guide](https://fileship.app/docs/installation))
+
+### 🩹 Fixes
+
+- **deps:** Update Nuxt to 4.7 and packages with security advisories ([deadd821](https://github.com/hanzydev/Fileship/commit/deadd821), [d7684ff0](https://github.com/hanzydev/Fileship/commit/d7684ff0))
+- **docker:** Take image versions from `FILESHIP_VERSION` and mount the project folder into the updater agent ([e4fab4ea](https://github.com/hanzydev/Fileship/commit/e4fab4ea))
+
+### ❤️ Contributors
+
+- Hanzydev <contact@hanzy.dev>
+
 ## v6.8.1
 
 [compare changes](https://github.com/hanzydev/Fileship/compare/v6.8.0...v6.8.1)
